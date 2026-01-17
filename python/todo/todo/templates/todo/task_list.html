@@ -1,0 +1,75 @@
+{% extends 'todo/main.html' %} {% block content %}
+
+<div class="header-bar">
+  <div>
+    <h1>Hello {{ request.user|title }}</h1>
+    <h3 style="margin: 0">
+      You have <i>{{ count }}</i> incomplete task{{ count|pluralize:"s" }}
+    </h3>
+  </div>
+
+  {% if request.user.is_authenticated %}
+  <form action="{% url 'logout' %}" method="post" style="display: inline">
+    {% csrf_token %}
+    <button
+      type="submit"
+      class="button"
+      style="
+        background: none;
+        border: none;
+        color: white;
+        cursor: pointer;
+        font-size: 16px;
+      "
+    >
+      Logout
+    </button>
+  </form>
+  {% else %}
+  <a href="{% url 'login' %}">Login</a>
+  {% endif %}
+</div>
+
+<div id="search-add-wrapper">
+  <div
+    style="
+      padding: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    "
+  >
+    <h2 style="margin: 0">My To Do List</h2>
+    <a
+      id="add-link"
+      href="{% url 'task-create' %}"
+      style="font-size: 30px; text-decoration: none; color: #eb796f"
+      >&#x2b;</a
+    >
+  </div>
+</div>
+
+<div class="task-items-wrapper">
+  {% for task in tasks %}
+  <div class="task-wrapper">
+    <div class="task-title">
+      {% if task.complete %}
+      <div class="task-complete-icon"></div>
+      <i
+        ><s><a href="{% url 'task-update' task.id %}">{{ task }}</a></s></i
+      >
+      {% else %}
+      <div class="task-incomplete-icon"></div>
+      <a href="{% url 'task-update' task.id %}">{{ task }}</a>
+      {% endif %}
+    </div>
+    <a class="delete-link" href="{% url 'task-delete' task.id %}">&#215;</a>
+  </div>
+  {% empty %}
+  <div style="padding: 20px">
+    <h3>No items in list</h3>
+  </div>
+  {% endfor %}
+</div>
+
+{% endblock content %}
